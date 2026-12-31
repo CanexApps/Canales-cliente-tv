@@ -1,0 +1,71 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis Canales</title><style>@import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap");
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#101a2e;color:#eef2fa;font:16px/1.4 Barlow,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1,h2{font-family:"Barlow Condensed",sans-serif;margin:16px 0 8px}
+input,textarea,button{width:100%;font:inherit;padding:12px;margin:4px 0;border-radius:6px;border:1px solid #34476e;background:#182641;color:inherit}
+button{background:#ffb320;color:#101a2e;border:0;font-weight:600}
+.fila{display:flex;gap:8px;align-items:center;border-bottom:1px solid #34476e;padding:6px 0}
+.fila span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fila input,.fila button{width:auto}
+.canal{cursor:pointer;padding:12px 0}.canal b{color:#ffb320;width:3em}
+video{width:100%;aspect-ratio:16/9;background:#000;position:sticky;top:0}
+small{color:#9fb0d0}</style>
+<main>
+<section id="login"><h1>Mis Canales</h1>
+<input id="usuario" placeholder="Usuario" autocapitalize="none">
+<input id="clave" type="password" placeholder="Contraseña">
+<button id="entrar">Entrar</button></section>
+<section id="tv" hidden><video id="video" controls playsinline></video>
+<h2 id="actual">Elige un canal</h2><small id="vence"></small>
+<input id="buscar" placeholder="Buscar canal">
+<div id="lista"></div><button id="salir">Cerrar sesión</button></section>
+<p id="msg" role="status"></p><small id="ver"></small></main>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getDatabase,ref,get,set,push,update,remove} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const config={apiKey:"AIzaSyDNcYs0Liq5owyN71l-J5yxYNEupNaN_vU",authDomain:"juego-73eec.firebaseapp.com",databaseURL:"https://juego-73eec-default-rtdb.firebaseio.com",projectId:"juego-73eec",storageBucket:"juego-73eec.firebasestorage.app",messagingSenderId:"1036415896248",appId:"1:1036415896248:web:a602680fafa74725b1024d"};
+const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app);
+const $=id=>document.getElementById(id),correo=u=>u.trim().toLowerCase()+"@canales.app",decir=t=>$("msg").textContent=t;
+const VERSION_APP="1.2";
+$("ver").textContent="Versión "+VERSION_APP;
+let canales=[],hls;
+$("entrar").onclick=()=>signInWithEmailAndPassword(auth,correo($("usuario").value),$("clave").value)
+ .catch(()=>decir("No se pudo entrar. Revisa usuario, contraseña e internet."));
+$("salir").onclick=()=>signOut(auth).then(()=>location.reload());
+onAuthStateChanged(auth,async u=>{
+ if(!u)return;
+ try{
+  const c=(await get(ref(db,"tv_clientes/"+u.uid))).val();
+  if(!c||c.vence<Date.now()){decir("Tu mensualidad venció. Contacta al administrador.");return signOut(auth)}
+  canales=Object.values((await get(ref(db,"tv_canales"))).val()||{});
+  $("login").hidden=true;$("tv").hidden=false;decir("");
+  $("vence").textContent="Activo hasta el "+new Date(c.vence).toLocaleDateString("es");
+  pintar();
+ }catch(e){decir("No se pudieron cargar los canales.")}
+});
+$("buscar").oninput=pintar;
+function pintar(){
+ const q=$("buscar").value.toLowerCase();
+ $("lista").replaceChildren(...canales.map((c,i)=>{
+  if(!c.nombre.toLowerCase().includes(q))return "";
+  const d=document.createElement("div"),n=document.createElement("b"),s=document.createElement("span");
+  d.className="fila canal";d.tabIndex=0;n.textContent=i+1;s.textContent=c.nombre;d.append(n,s);
+  d.onclick=d.onkeydown=e=>{if(!e.key||e.key==="Enter")ver(c)};
+  return d;
+ }));
+}
+function ver(c){
+ const v=$("video");hls?.destroy();hls=null;$("actual").textContent=c.nombre;decir("");
+ v.onerror=()=>decir("Este canal no está disponible.");
+ if(c.url.includes(".m3u8")&&window.Hls?.isSupported()){
+  hls=new Hls();hls.loadSource(c.url);hls.attachMedia(v);
+  hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)v.onerror()});
+ }else v.src=c.url;
+ v.play().catch(()=>{});
+}
+</script>
