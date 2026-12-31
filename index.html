@@ -52,6 +52,15 @@ input{font-size:max(16px,1em)}#ver,#vence,.viendo #msg{font-size:.85em}
 .viendo main{padding:max(6px,1.5vmin) max(6px,2vmin)}
 #lista .canal{min-height:4.5em}
 :focus-visible{outline:3px solid #fff;outline-offset:-3px}
+
+.viendo #secciones{grid-column:1;min-width:0}
+#salir{grid-column:2;justify-self:end;align-self:start;width:auto;margin:0}
+button:focus,button:hover,#lista .canal:focus,#lista .canal:hover,input:focus{background:#ffd400!important;color:#000!important;outline:4px solid #fff;outline-offset:-4px}
+.canal:focus *,.canal:hover *{color:#000!important}
+video:focus{outline:5px solid #ffd400;outline-offset:-5px}
+#aviso{position:fixed;inset:0;background:#0d0a14ee;display:grid;place-content:center;justify-items:center;gap:1em;text-align:center;z-index:20;padding:20px}
+.giro{width:4em;height:4em;border-radius:50%;border:.5em solid #4a3d63;border-top-color:#ffd400;animation:g .8s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
 </style>
 <main>
 <section id="login"><h1>Mis Canales</h1>
@@ -59,14 +68,14 @@ input{font-size:max(16px,1em)}#ver,#vence,.viendo #msg{font-size:.85em}
 <input id="clave" type="password" placeholder="Contraseña">
 <button id="entrar">Entrar</button></section>
 <section id="tv" hidden>
-<nav class="col" id="secciones"></nav>
+<nav class="col" id="secciones"></nav><button id="salir">Cerrar sesión</button>
 <div class="col"><input id="buscar" placeholder="Buscar canal"><div id="lista"></div></div>
 <div id="pantalla"><video id="video" tabindex="0" controls playsinline></video>
 <h2 id="actual">Elige un canal</h2><small id="vence"></small>
-<button id="completa">Pantalla completa</button><button id="salir">Cerrar sesión</button></div>
+</div>
 <div id="girar">Gira tu teléfono</div>
 </section>
-<p id="msg" role="status"></p><small id="ver"></small></main>
+<div id="aviso" hidden><div class="giro" id="giro" hidden></div><h2 id="texto">Hay una actualización</h2><button id="actualizar">Actualizar</button></div><p id="msg" role="status"></p><small id="ver"></small></main>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -75,7 +84,7 @@ import {getDatabase,ref,get,set,push,update,remove} from "https://www.gstatic.co
 const config={apiKey:"AIzaSyDNcYs0Liq5owyN71l-J5yxYNEupNaN_vU",authDomain:"juego-73eec.firebaseapp.com",databaseURL:"https://juego-73eec-default-rtdb.firebaseio.com",projectId:"juego-73eec",storageBucket:"juego-73eec.firebasestorage.app",messagingSenderId:"1036415896248",appId:"1:1036415896248:web:a602680fafa74725b1024d"};
 const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app);
 const $=id=>document.getElementById(id),correo=u=>u.trim().toLowerCase()+"@canales.app",decir=t=>$("msg").textContent=t;
-const VERSION_APP="1.5";
+const VERSION_APP="1.7";
 $("ver").textContent="Versión "+VERSION_APP;
 const SECCIONES=["General","Infantiles","Deportes","Películas","Noticias","Música"];
 let canales=[],hls,seccion="Todos",viendo;
@@ -94,6 +103,7 @@ onAuthStateChanged(auth,async u=>{
   menu();pintar();
   let ultimo;try{ultimo=localStorage.getItem("tv_ultimo")}catch(e){}
   const c0=canales.find(x=>x.url===ultimo);if(c0)ver(c0);
+  ($("lista").querySelector(".activa")||$("lista").querySelector(".canal"))?.focus();
  }catch(e){decir("No se pudieron cargar los canales.")}
 });
 $("buscar").oninput=pintar;
@@ -112,7 +122,7 @@ function pintar(){
   if(!c.nombre.toLowerCase().includes(q)||(seccion!=="Todos"&&(c.seccion||"General")!==seccion))return "";
   const d=document.createElement("div"),n=document.createElement("b"),t=document.createElement("span");
   d.className="fila canal"+(c===viendo?" activa":"");d.tabIndex=0;n.textContent=i+1;t.textContent=c.nombre;d.append(n,t);
-  d.onclick=d.onkeydown=e=>{if(!e.key||e.key==="Enter")ver(c)};
+  d.onclick=d.onkeydown=e=>{if(e.key&&e.key!=="Enter")return;e.preventDefault();if(c!==viendo)ver(c);completa()};
   return d;
  }));
  if(!$("lista").children.length)$("lista").textContent="No hay canales aquí.";
@@ -120,26 +130,47 @@ function pintar(){
 }
 addEventListener("keydown",e=>{
  const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],a=document.activeElement;
- if(e.key==="Enter"&&a===$("video")){e.preventDefault();return $("completa").click()}
+ if(e.key==="Enter"&&a===$("video")){e.preventDefault();return completa()}
  if(!dir||document.fullscreenElement||(a.tagName==="INPUT"&&dir[0]))return;
- const todos=[...document.querySelectorAll("input,button,video,.canal")].filter(x=>x.offsetParent);
+ const todos=[...document.querySelectorAll($("aviso").hidden?"input,button,video,.canal":"#actualizar")].filter(x=>x.offsetParent);
  const centro=x=>{const r=x.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]};
  let mejor,min=Infinity;
  if(!todos.includes(a))mejor=todos[0];
  else{const[x,y]=centro(a);for(const t of todos){const[u,v]=centro(t),f=(u-x)*dir[0]+(v-y)*dir[1],l=Math.abs((u-x)*dir[1])+Math.abs((v-y)*dir[0]);if(t!==a&&f>5&&f+2*l<min){min=f+2*l;mejor=t}}}
  if(mejor){e.preventDefault();mejor.focus();mejor.scrollIntoView({block:"nearest",inline:"nearest"})}
 },true);
-$("completa").onclick=async()=>{
+async function completa(){
  const v=$("video");
  try{if(v.requestFullscreen){await v.requestFullscreen();await screen.orientation.lock("landscape")}else v.webkitEnterFullscreen()}catch(e){}
+}
+let nueva;
+async function revisar(){
+ try{
+  const t=await (await fetch(location.pathname+"?t="+Date.now(),{cache:"no-store"})).text();
+  const m=t.match(/const VERSION_APP="([\d.]+)"/);
+  if(m&&m[1]!==VERSION_APP&&$("aviso").hidden){nueva=m[1];$("aviso").hidden=false;$("actualizar").focus()}
+ }catch(e){}
+}
+$("actualizar").onclick=()=>{
+ $("actualizar").hidden=true;$("giro").hidden=false;$("texto").textContent="Actualizando…";
+ setTimeout(()=>location.replace(location.pathname+"?v="+nueva),2000);
 };
+revisar();setInterval(revisar,300000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)revisar()});
 function ver(c){
  viendo=c;pintar();try{localStorage.setItem("tv_ultimo",c.url)}catch(e){}
  const v=$("video");hls?.destroy();hls=null;$("actual").textContent=c.nombre;decir("");
- v.onerror=()=>decir("Este canal no está disponible.");
+ v.onerror=()=>hls||decir("Este canal no está disponible.");
  if(c.url.includes(".m3u8")&&window.Hls?.isSupported()){
-  hls=new Hls();hls.loadSource(c.url);hls.attachMedia(v);
-  hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)v.onerror()});
+  hls=new Hls({lowLatencyMode:false,maxBufferLength:60,liveSyncDurationCount:5});let intentos=0;
+  hls.on(Hls.Events.FRAG_BUFFERED,()=>{intentos=0;decir("")});hls.loadSource(c.url);hls.attachMedia(v);
+  hls.on(Hls.Events.ERROR,(_,d)=>{
+   if(!d.fatal)return;
+   if(++intentos>5)return decir("Este canal no está disponible.");
+   decir("Reconectando…");const h=hls;
+   if(d.type===Hls.ErrorTypes.MEDIA_ERROR)h.recoverMediaError();
+   else setTimeout(()=>{if(h===hls){h.loadSource(c.url);h.startLoad()}},2000);
+  });
  }else v.src=c.url;
  v.play().catch(()=>{});
 }
