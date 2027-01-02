@@ -1,0 +1,282 @@
+<!doctype html><html lang="es" class="cargando"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis Canales</title><style>@import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap");
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#101a2e;color:#eef2fa;font:16px/1.4 Barlow,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1,h2{font-family:"Barlow Condensed",sans-serif;margin:16px 0 8px}
+input,textarea,button{width:100%;font:inherit;padding:12px;margin:4px 0;border-radius:6px;border:1px solid #34476e;background:#182641;color:inherit}
+button{background:#ffb320;color:#101a2e;border:0;font-weight:600}
+.fila{display:flex;gap:8px;align-items:center;border-bottom:1px solid #34476e;padding:6px 0}
+.fila span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fila input,.fila button{width:auto}
+.canal{cursor:pointer;padding:12px 0}.canal b{color:#ffb320;width:3em}
+video{width:100%;aspect-ratio:16/9;background:#000;position:sticky;top:0}
+small{color:#9fb0d0}
+.viendo main{max-width:none;height:100vh;height:100dvh;padding:6px;display:flex;flex-direction:column}
+.viendo #tv{flex:1;min-height:0;display:grid;grid-template-columns:minmax(100px,18%) minmax(150px,27%) 1fr;gap:6px}
+.viendo #msg,.viendo #ver{margin:2px 0;font-size:12px}
+.col{min-height:0;overflow-y:auto;background:#14203a;border-radius:8px;padding:6px}
+.col button{margin:2px 0;padding:9px}
+#secciones button{background:none;color:#eef2fa;text-align:left}
+#secciones button.activa,.canal.activa{background:#ffb320;color:#101a2e}
+.canal.activa b{color:#101a2e}.canal{padding:10px 4px}
+#pantalla{display:flex;flex-direction:column;min-height:0;min-width:0}
+#pantalla video{position:static;flex:1;min-height:0;aspect-ratio:auto}
+#pantalla h2{margin:4px 0}#pantalla button{padding:8px}
+#girar{display:none;position:fixed;inset:0;background:#101a2e;place-content:center;text-align:center;font-size:22px;z-index:9}
+@media (orientation:portrait) and (max-width:700px){.viendo #girar{display:grid}}
+
+body{background:#0d0a14;color:#f6f0ff}
+input,button{border-radius:18px}input{background:#1d1729;border-color:#4a3d63}
+button{background:#e5356b;color:#fff}
+small,.canal b{color:#c3b2e0}
+body:not(.viendo){min-height:100vh;background:linear-gradient(100deg,#0d0a14 45%,#5b1743)}
+#login{max-width:280px}body:not(.viendo) main{margin:0;padding:8vh 8vw}
+.col{background:none;padding:0}
+.viendo #tv{grid-template-columns:1fr minmax(220px,36%);grid-template-rows:auto 1fr}
+#secciones{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto}
+#secciones button{width:auto;flex:none;background:#1d1729;color:#f6f0ff;text-align:center}
+#pantalla{order:1}#tv .col:not(#secciones){order:2}
+#pantalla video{border-radius:18px}
+#lista{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+#lista .canal{flex-direction:column;justify-content:center;gap:2px;min-height:70px;background:#1d1729;border:0;border-radius:18px;text-align:center;padding:8px}
+#lista .canal span{flex:none;max-width:100%}
+#secciones button.activa,#lista .canal.activa{background:#e5356b;color:#fff}
+.canal.activa b{color:#fff}#girar{background:#0d0a14}
+
+body{font-size:clamp(14px,1.5vw,30px)}
+input{font-size:max(16px,1em)}#ver,#vence,.viendo #msg{font-size:.85em}
+#login{max-width:20em}
+.viendo #tv{grid-template-columns:1fr minmax(16em,36%);gap:.6em}
+.viendo main{padding:max(6px,1.5vmin) max(6px,2vmin)}
+#lista .canal{min-height:4.5em}
+:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+
+.viendo #secciones{grid-column:1;min-width:0}
+#salir{grid-column:2;justify-self:end;align-self:start;width:auto;margin:0}
+button:focus,button:hover,#lista .canal:focus,#lista .canal:hover,input:focus{background:#ffd400!important;color:#000!important;outline:4px solid #fff;outline-offset:-4px}
+.canal:focus *,.canal:hover *{color:#000!important}
+video:focus{outline:5px solid #ffd400;outline-offset:-5px}
+#aviso{position:fixed;inset:0;background:#0d0a14ee;display:grid;place-content:center;justify-items:center;gap:1em;text-align:center;z-index:20;padding:20px}
+.giro{width:4em;height:4em;border-radius:50%;border:.5em solid #4a3d63;border-top-color:#ffd400;animation:g .8s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+#pantalla video.grande{position:fixed;inset:0;width:100%;height:100%;z-index:15;border-radius:0;outline:none;object-fit:contain;background:#000}
+#pantalla video{border-radius:0}
+
+#info{background:#1d1729;border-radius:18px;padding:1em;margin:1em 0;max-width:34em}
+#anuncio img{width:100%;max-height:35vh;object-fit:contain}#anuncio p{white-space:pre-line}
+#wa{display:inline-block;background:#25d366;color:#06230f;font-weight:600;padding:.8em 1.2em;border-radius:18px;text-decoration:none}
+#wa:focus{outline:4px solid #ffd400}.viendo #info{display:none}
+@media(min-width:700px){body:not(.viendo) main{display:grid;grid-template-columns:20em minmax(0,1fr);column-gap:2em;max-width:none;align-content:start}
+body:not(.viendo) main>*{grid-column:1}body:not(.viendo) #info{grid-column:2;grid-row:1/span 4;margin:0;align-self:start}}
+#vencido{position:fixed;inset:0;background:#0d0a14e6;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;z-index:18;overflow:auto}
+#vencido>div{background:#1d1729;border:3px solid #e5356b;border-radius:18px;padding:1em 1.5em;max-width:30em}
+#lista .canal b{display:none}
+#lista .canal span{font-weight:700;font-size:1.25em;line-height:1.15;overflow-wrap:anywhere;white-space:normal}
+#banda{position:fixed;top:0;left:0;right:0;z-index:17;background:#ffd400;color:#000;text-align:center;padding:.5em;font-weight:700;pointer-events:none}
+</style>
+<style>
+body.viendo{background:linear-gradient(135deg,#3b1578,#16082e 45%,#5c0f3d)}
+.viendo #secciones button{background:#ffffff1f;border:1px solid #ffffff40;border-radius:999px}
+.viendo #secciones button.activa{background:linear-gradient(90deg,#ff2d7a,#ff9a3d);border-color:transparent}
+.viendo #lista .canal{border-radius:16px;border:1px solid #ffffff55;background:linear-gradient(135deg,#6d28d9,#3b0d77);}
+.viendo #lista .canal:nth-child(4n+2){background:linear-gradient(135deg,#e11d74,#7a0b43)}
+.viendo #lista .canal:nth-child(4n+3){background:linear-gradient(135deg,#0284c7,#0a2f66)}
+.viendo #lista .canal:nth-child(4n+4){background:linear-gradient(135deg,#ea580c,#7c1d0d)}
+.viendo #lista .canal.activa{background:linear-gradient(135deg,#ff2d7a,#ff9a3d);border:3px solid #fff}
+.viendo #lista .canal:focus,.viendo #lista .canal:hover{background:#ffd400!important;text-shadow:none}
+.viendo #pantalla video{box-shadow:0 0 0 3px #ff2d7a}
+.viendo #pantalla video.grande{box-shadow:none}
+.viendo #actual{color:#ffd400}
+</style>
+<style>.cargando #login,.cargando #info{display:none!important}.cargando main::before{content:"📺 Entrando…";display:block;grid-column:1/-1;text-align:center;font-size:1.6em;margin-top:30vh}</style>
+<script>setTimeout(()=>document.documentElement.classList.remove("cargando"),20000)</script>
+<style>
+body.viendo{background:linear-gradient(#0a072040,#0a072080),url("fondo.jpg") center/cover,#0e0a22}
+.viendo #tv{grid-template-rows:max-content minmax(0,1fr)}
+.viendo #secciones{flex-wrap:wrap;align-content:flex-start;max-height:5.5em;overflow-x:hidden;overflow-y:auto;min-height:0;padding:2px 0;position:relative;z-index:2;scrollbar-width:none}
+.viendo #secciones::-webkit-scrollbar{display:none}
+.viendo #secciones button{white-space:nowrap;padding:.4em .8em}
+.viendo #tv .col:not(#secciones){background:#0a072099;border-radius:16px;padding:8px;position:relative;z-index:1}
+.viendo #buscar{margin-top:0}
+</style>
+<main>
+<section id="login"><h1>Mis Canales</h1>
+<input id="usuario" placeholder="Usuario" autocapitalize="none">
+<input id="clave" type="password" placeholder="Contraseña">
+<button id="entrar">Entrar</button></section>
+<section id="tv" hidden>
+<nav class="col" id="secciones"></nav><button id="salir">Cerrar sesión</button>
+<div class="col"><input id="buscar" placeholder="Buscar canal"><div id="lista"></div></div>
+<div id="pantalla"><video id="video" tabindex="0" controls playsinline></video>
+<h2 id="actual">Elige un canal</h2><small id="vence"></small>
+</div>
+<div id="girar">Gira tu teléfono</div>
+</section>
+<div id="aviso" hidden><div class="giro" id="giro" hidden></div><h2 id="texto">Hay una actualización</h2><button id="actualizar">Actualizar</button></div><aside id="info"><div id="anuncio"><h2>📺 Nuestros canales de TV</h2><p>Infantiles, deportes, películas, noticias y música, en tu teléfono y en tu TV.</p></div>
+<h2>¿Querés una cuenta?</h2><p>Escribinos por WhatsApp y te damos tu usuario y contraseña.</p>
+<p id="numero">WhatsApp: 61677144</p></aside><div id="vencido" hidden><div><h2>⚠️ Tu mensualidad ha terminado</h2><p id="desde"></p><p>Realizá tu pago para seguir viendo los canales.<br>WhatsApp: <b>61677144</b></p>
+<button id="pague">Ya pagué</button><button id="salir2">Cerrar sesión</button></div></div><div id="banda" role="alert" hidden></div><p id="msg" role="status"></p><small id="ver"></small></main>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getDatabase,onValue,ref,get,set,push,update,remove} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const config={apiKey:"AIzaSyDNcYs0Liq5owyN71l-J5yxYNEupNaN_vU",authDomain:"juego-73eec.firebaseapp.com",databaseURL:"https://juego-73eec-default-rtdb.firebaseio.com",projectId:"juego-73eec",storageBucket:"juego-73eec.firebasestorage.app",messagingSenderId:"1036415896248",appId:"1:1036415896248:web:a602680fafa74725b1024d"};
+const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app);
+const $=id=>document.getElementById(id),correo=u=>u.trim().toLowerCase()+"@canales.app",decir=t=>$("msg").textContent=t;
+const VERSION_APP="1.39";
+$("ver").textContent="Versión "+VERSION_APP;
+let SECCIONES=["General","Infantiles","Deportes","Películas","Noticias","Música"];
+let canales=[],hls,seccion="Todos",viendo;
+$("entrar").onclick=()=>signInWithEmailAndPassword(auth,correo($("usuario").value),$("clave").value)
+ .catch(()=>decir("No se pudo entrar. Revisa usuario, contraseña e internet."));
+$("salir").onclick=()=>(localStorage.removeItem("tv_lista"),0)||signOut(auth).then(()=>location.reload());
+onAuthStateChanged(auth,async u=>{
+ const carga=document.documentElement.classList;
+ if(!u){carga.remove("cargando");$("usuario").focus();return}
+ if(!document.body.classList.contains("viendo"))carga.add("cargando");
+ try{
+  const c=(await get(ref(db,"tv_clientes/"+u.uid))).val();
+  if(!c){decir("Tu cuenta no está activa. Escribinos al 61677144.");return signOut(auth)}
+  vigilar(u.uid,c.vence);
+  if(c.vence<Date.now()){
+   $("login").hidden=true;$("tv").hidden=false;document.body.classList.add("viendo");decir("");
+   menu();pintar();bloquear(c.vence);carga.remove("cargando");return;
+  }
+  let guardada;try{guardada=JSON.parse(localStorage.getItem("tv_lista"))}catch(e){}
+  canales=guardada||Object.values((await get(ref(db,"tv_canales"))).val()||{}).sort((a,b)=>(a.orden??1e12)-(b.orden??1e12));
+  try{const l=(await get(ref(db,"tv_ajustes/secciones"))).val();if(l)SECCIONES=Object.values(l)}catch(e){}
+  $("login").hidden=true;$("tv").hidden=false;decir("");
+  document.body.classList.add("viendo");
+  $("vence").textContent="Activo hasta el "+new Date(c.vence).toLocaleDateString("es");
+  menu();pintar();
+  let ultimo;try{ultimo=localStorage.getItem("tv_ultimo")}catch(e){}
+  const c0=canales.find(x=>x.url===ultimo);if(c0)ver(c0);
+  escuchar();
+  carga.remove("cargando");
+  ($("lista").querySelector(".activa")||$("lista").querySelector(".canal"))?.focus();
+ }catch(e){carga.remove("cargando");decir("No se pudieron cargar los canales.")}
+});
+let pausa;$("buscar").oninput=()=>{clearTimeout(pausa);pausa=setTimeout(()=>{limite=30;pintar()},250)};
+let comunicado="",sinRed=false,conectado=false,espera;
+function banda(){const t=sinRed?"📡 Sin conexión. Revisa tu internet.":comunicado;$("banda").textContent=t;$("banda").hidden=!t}
+function red(ok){clearTimeout(espera);if(ok){sinRed=false;banda()}else espera=setTimeout(()=>{sinRed=true;banda()},3000)}
+addEventListener("offline",()=>{sinRed=true;banda()});addEventListener("online",()=>red(true));
+onValue(ref(db,".info/connected"),s=>{if(s.val()){conectado=true;red(true)}else if(conectado)red(false)});
+function escuchar(){
+ onValue(ref(db,"tv_canales"),s=>{
+  if(!$("vencido").hidden)return;
+  canales=Object.values(s.val()||{}).sort((a,b)=>(a.orden??1e12)-(b.orden??1e12));
+  try{localStorage.setItem("tv_lista",JSON.stringify(canales))}catch(e){}
+  if(viendo)viendo=canales.find(x=>x.url===viendo.url)||viendo;
+  pintar();
+ },()=>{});
+ onValue(ref(db,"tv_ajustes"),s=>{
+  const a=s.val()||{};if(a.secciones)SECCIONES=Object.values(a.secciones);
+  comunicado=a.aviso?"📢 "+a.aviso:"";banda();menu();
+ },()=>{});
+}
+function bloquear(vence){
+ try{localStorage.removeItem("tv_lista")}catch(e){}
+ hls?.destroy();hls=null;viendo=null;canales=[];
+ const v=$("video");v.onerror=null;v.classList.remove("grande");v.removeAttribute("src");v.load();
+ pintar();$("actual").textContent="Suscripción vencida";$("vence").textContent="";
+ $("desde").textContent="Venció el "+new Date(vence).toLocaleDateString("es")+".";
+ $("vencido").hidden=false;$("pague").focus();
+}
+function vigilar(uid,vence){
+ const revisarPago=()=>{
+  if(vence<Date.now()){if($("vencido").hidden)bloquear(vence)}
+  else if(!$("vencido").hidden)location.reload();
+ };
+ onValue(ref(db,"tv_clientes/"+uid),s=>{vence=s.val()?.vence||0;setTimeout(revisarPago)},()=>{});
+ setInterval(revisarPago,30000);
+}
+$("pague").onclick=()=>location.reload();
+$("salir2").onclick=()=>$("salir").onclick();
+function menu(){
+ const tenia=$("secciones").contains(document.activeElement);
+ $("secciones").replaceChildren(...["Todos",...SECCIONES].map(n=>{
+  const x=document.createElement("button");x.textContent=n;x.className=n===seccion?"activa":"";
+  x.onclick=()=>{seccion=n;limite=30;menu();pintar()};return x;
+ }));
+ if(tenia)$("secciones").querySelector(".activa")?.focus();
+}
+let limite=30;
+function tarjeta(c){
+ const d=document.createElement("div"),t=document.createElement("span");
+ d.className="fila canal"+(c===viendo?" activa":"");d.tabIndex=0;d.canal=c;t.textContent=c.nombre;d.append(t);
+ d.onclick=d.onkeydown=e=>{if(e.key&&e.key!=="Enter")return;e.preventDefault();if(c!==viendo)ver(c);completa()};
+ return d;
+}
+function pintar(){
+ const caja=$("lista"),foco=document.activeElement,tenia=caja.contains(foco),q=$("buscar").value.toLowerCase();
+ const l=canales.filter(c=>c.nombre.toLowerCase().includes(q)&&(seccion==="Todos"||(c.seccion||"General")===seccion));
+ caja.replaceChildren(...l.slice(0,limite).map(tarjeta));
+ if(l.length>limite){
+  const m=document.createElement("button");m.textContent="Ver más ("+(l.length-limite)+")";m.style.gridColumn="1/-1";
+  m.onclick=()=>{const n=limite;limite+=30;pintar();caja.children[n]?.focus()};caja.append(m);
+ }
+ if(!l.length)caja.textContent="No hay canales aquí.";
+ if(tenia)(caja.querySelector(".activa")||caja.querySelector(".canal"))?.focus();
+}
+function marcar(){for(const d of $("lista").children)if(d.canal)d.classList.toggle("activa",d.canal===viendo)}
+addEventListener("keydown",e=>{
+ if(!$("video").classList.contains("grande")||!$("aviso").hidden)return;
+ e.stopImmediatePropagation();
+ if(["Escape","Backspace","GoBack"].includes(e.key)){e.preventDefault();history.back()}
+},true);
+addEventListener("keydown",e=>{
+ const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],a=document.activeElement;
+ if(e.key==="Enter"&&a===$("video")){e.preventDefault();return completa()}
+ if(!dir||document.fullscreenElement||(a.tagName==="INPUT"&&dir[0]))return;
+ const todos=[...document.querySelectorAll(!$("aviso").hidden?"#actualizar":!$("vencido").hidden?"#vencido button":"input,button,video,.canal,#wa")].filter(x=>x.offsetParent);
+ const centro=x=>{const r=x.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]};
+ let mejor,min=Infinity;
+ if(!todos.includes(a))mejor=todos[0];
+ else{const[x,y]=centro(a);for(const t of todos){const[u,v]=centro(t),f=(u-x)*dir[0]+(v-y)*dir[1],l=Math.abs((u-x)*dir[1])+Math.abs((v-y)*dir[0]);if(t!==a&&f>5&&f+2*l<min){min=f+2*l;mejor=t}}}
+ if(mejor){e.preventDefault();mejor.focus();mejor.scrollIntoView({block:"nearest",inline:"nearest"})}
+},true);
+function completa(){
+ const v=$("video");
+ if(!v.classList.contains("grande")){v.classList.add("grande");history.pushState({grande:1},"")}
+ v.focus();
+}
+addEventListener("popstate",()=>{$("video").classList.remove("grande");($("lista").querySelector(".activa")||$("video")).focus()});
+let nueva;
+async function revisar(){
+ try{
+  const t=await (await fetch(location.pathname+"?t="+Date.now(),{cache:"no-store"})).text();
+  const m=t.match(/const VERSION_APP="([\d.]+)"/);
+  if(m&&m[1]!==VERSION_APP&&$("aviso").hidden){nueva=m[1];$("aviso").hidden=false;$("actualizar").focus();setTimeout(()=>{if(!$("actualizar").hidden)$("actualizar").click()},10000)}
+ }catch(e){}
+}
+$("actualizar").onclick=()=>{
+ $("actualizar").hidden=true;$("giro").hidden=false;$("texto").textContent="Actualizando…";
+ setTimeout(()=>location.replace(location.pathname+"?v="+nueva),2000);
+};
+addEventListener("keydown",e=>{$("ver").textContent="Versión "+VERSION_APP+" | Tecla: "+(e.key||e.keyCode)},true);
+revisar();setInterval(revisar,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)revisar()});
+function ver(c){
+ viendo=c;marcar();try{localStorage.setItem("tv_ultimo",c.url)}catch(e){}
+ const v=$("video");hls?.destroy();hls=null;$("actual").textContent=c.nombre;decir("");
+ v.onerror=()=>hls||decir("Este canal no está disponible.");
+ if(c.url.includes(".m3u8")&&window.Hls?.isSupported()){
+  hls=new Hls({maxBufferLength:20,backBufferLength:15,liveSyncDurationCount:3,liveMaxLatencyDurationCount:7,maxLiveSyncPlaybackRate:1.1});let intentos=0;
+  hls.on(Hls.Events.FRAG_BUFFERED,()=>{intentos=0;decir("")});hls.loadSource(c.url);hls.attachMedia(v);
+  v.onplay=()=>{const p=hls?.liveSyncPosition;if(p&&p-v.currentTime>8)v.currentTime=p}; // vuelve al vivo tras una pausa
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>{const n=hls.levels.map(l=>l.height<=720).lastIndexOf(true);if(n>=0)hls.autoLevelCapping=n});
+  hls.on(Hls.Events.ERROR,(_,d)=>{
+   if(!d.fatal)return;
+   if(++intentos>5)return decir("Este canal no está disponible.");
+   decir("Reconectando…");const h=hls;
+   if(d.type===Hls.ErrorTypes.MEDIA_ERROR)h.recoverMediaError();
+   else setTimeout(()=>{if(h===hls){h.loadSource(c.url);h.startLoad()}},2000);
+  });
+ }else v.src=c.url;
+ v.play().catch(()=>{});
+}
+</script>
